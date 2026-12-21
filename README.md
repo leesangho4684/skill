@@ -1,7 +1,7 @@
-# UI Design · 0.2
-하나의 [스킬](ui-design/SKILL.md)에서 UX 8개, 디자인 10개, 모션 10개의 책임을 구분합니다. ui-design 폴더를 통째로 사용하세요. Python 3 표준 라이브러리만 사용하며 외부 서비스 연결은 필요 없습니다.
+# UI Design · 0.3
+하나의 [스킬](ui-design/SKILL.md)에서 UX 8개, 디자인 10개, 모션 10개의 책임을 구분합니다. ui-design 폴더를 통째로 사용하세요. 일반 사용에는 추가 패키지와 외부 연결이 필요 없습니다.
 
-저장소 루트에서 실행합니다.
+개발자용 자료 검사는 저장소 루트에서 Python 3으로 실행합니다.
 
 ```sh
 python3 ui-design/scripts/select.py U04 D03
@@ -10,7 +10,6 @@ python3 ui-design/scripts/select.py --check
 
 첫 명령은 입력 검증과 색상 기준만 출력합니다. 두 번째는 책임 표와 참조 관계를 검사합니다. 실제 화면 검증은 [QC](ui-design/references/qc.md)를 따릅니다.
 
-Reusable UI Kit은 독립 저장소입니다. 외부 카탈로그 자동 동기화는 아직 지원하지 않습니다.
 
 ## 0.2 지식 자료
 [판단 기준 28건](ui-design/references/guidance.tsv) · [참고 자료 12건](ui-design/references/sources.tsv) · [적용 예시 10건](ui-design/references/patterns.md) · [팔레트 30종](ui-design/references/palettes.tsv)
@@ -22,3 +21,13 @@ python3 ui-design/scripts/select.py D03 P29 P30
 python3 ui-design/scripts/select.py M01 M10
 python3 tests/check.py
 ```
+
+## 0.3 빠른 시작
+
+대화에서 “업무 대시보드 만들어줘”라고 요청하면 실행 AI가 내장 선택지를 제시합니다. 파일을 직접 다루려면 [studio.html](ui-design/assets/studio.html)을 저장한 뒤 브라우저로 여세요. 단독으로 동작합니다.
+
+스타일 3종 → 배치 3종 → 팔레트 30종 → 구성 7가지 → 효과 3종을 조합합니다. 추천은 현재 선택에 따른 규칙 기반 기본값입니다. 직접 고른 항목은 유지하며 해당 단계의 추천 적용으로 잠금을 해제합니다. 건너뛰기는 현재 상태를 유지합니다.
+
+HTML은 예시 데이터가 포함된 독립 화면입니다. 설정 저장은 같은 디자인의 JSON을 만듭니다. 샘플 업무 변경은 저장되지 않습니다. 다른 서비스의 화면과 실제 데이터 연결은 실행 AI가 담당합니다.
+
+개발자용 tests/offline.py는 Playwright와 Chromium이 있는 환경에서 실행합니다. 팔레트 원본을 바꿀 때는 HTML의 PALETTE 배열도 함께 갱신하세요.

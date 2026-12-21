@@ -1,0 +1,172 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forma · 화면 만들기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f8;color:#1c2537;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;color:inherit;border:1px solid #d8deea;background:white;border-radius:10px;padding:10px 14px;cursor:pointer}
+button:hover{border-color:currentColor}button:focus-visible{outline:3px solid #9874ed;outline-offset:2px}
+header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{background:white;padding:16px 4vw;border-bottom:1px solid #dde2ee}
+strong{font-size:21px;letter-spacing:-.7px}strong i{color:#6242dd}small{color:#58647b}
+main{margin:3vw auto;width:93%;max-width:1450px;display:grid;grid-template-columns:310px minmax(0,1fr);gap:24px}
+aside{background:white;border-radius:20px;padding:22px;box-shadow:0 3px 16px #15244808}
+h1{font-size:23px;margin:14px 0}nav{display:flex;gap:4px}nav button{flex:1;padding:6px}
+[aria-current=true],.primary{background:#5135c7;color:white;border-color:#5135c7}
+#options{display:grid;gap:8px;max-height:390px;overflow:auto;padding:4px;margin:12px -4px}
+#options button{text-align:left;display:grid;gap:4px}
+[aria-pressed=true]{border-color:#5238cb;background:#f3f1ff;box-shadow:0 0 0 1px #5238cb}
+#options span{display:flex}i.sw{width:20%;height:16px;border:1px solid #0001}
+footer{margin-top:18px}#summary{margin-top:12px;font-size:14px;color:#42516a}
+iframe{width:100%;border:0;border-radius:16px;background:white;height:660px;display:block;margin:16px auto;box-shadow:0 8px 36px #17244510}
+section{min-width:0}.phone{max-width:390px}
+@media(max-width:850px){main{grid-template-columns:100%}#options{max-height:190px}iframe{height:550px}}
+</style>
+<header><strong><i>◩</i> Forma　<small>화면 만들기</small></strong><button id="reset">처음부터</button></header>
+<main><aside><nav id="steps" aria-label="단계"></nav><h1 id="title"></h1>
+<div class="bar"><button id="auto">추천 적용</button><button id="skip">건너뛰기</button></div>
+<div id="options"></div><footer><button id="prev">이전</button><button class="primary" id="next">다음 →</button></footer></aside>
+<section><div class="bar"><b>실시간 미리보기</b><button id="width">모바일 보기</button></div>
+<iframe title="선택한 디자인 예시" sandbox="allow-scripts"></iframe>
+<div class="bar"><button id="json">설정 저장</button><button id="save" class="primary">완성 화면 저장 ↓</button></div>
+<div id="summary" aria-live="polite"></div></section></main>
+<script>
+const $=id=>document.getElementById(id)
+const colors=/*PALETTE*/[["P01", "navy", "문서", "light", "#f1f5fb", "#ffffff", "#172033", "#1e3a8a", "#ffffff", "R6,R7,R10,R1"], ["P02", "navy", "문서", "dark", "#0f172a", "#1e293b", "#f8fafc", "#93c5fd", "#0f172a", "R6,R7,R10,R1"], ["P03", "sky", "예약", "light", "#f0f9ff", "#ffffff", "#172033", "#075985", "#ffffff", "R6,R7,R10,R1"], ["P04", "sky", "예약", "dark", "#0f172a", "#1e293b", "#f8fafc", "#7dd3fc", "#0f172a", "R6,R7,R10,R1"], ["P05", "cyan", "관제", "light", "#ecfeff", "#ffffff", "#172033", "#155e75", "#ffffff", "R6,R7,R10,R1"], ["P06", "cyan", "관제", "dark", "#0f172a", "#1e293b", "#f8fafc", "#67e8f9", "#0f172a", "R6,R7,R10,R1"], ["P07", "teal", "협업", "light", "#f0fdfa", "#ffffff", "#172033", "#115e59", "#ffffff", "R6,R7,R10,R1"], ["P08", "teal", "협업", "dark", "#0f172a", "#1e293b", "#f8fafc", "#5eead4", "#0f172a", "R6,R7,R10,R1"], ["P09", "forest", "환경", "light", "#f0fdf4", "#ffffff", "#172033", "#166534", "#ffffff", "R6,R7,R10,R1"], ["P10", "forest", "환경", "dark", "#0f172a", "#1e293b", "#f8fafc", "#86efac", "#0f172a", "R6,R7,R10,R1"], ["P11", "jade", "건강", "light", "#ecfdf5", "#ffffff", "#172033", "#065f46", "#ffffff", "R6,R7,R10,R1"], ["P12", "jade", "건강", "dark", "#0f172a", "#1e293b", "#f8fafc", "#6ee7b7", "#0f172a", "R6,R7,R10,R1"], ["P13", "olive", "농업", "light", "#f7fee7", "#ffffff", "#172033", "#3f6212", "#ffffff", "R6,R7,R10,R1"], ["P14", "olive", "농업", "dark", "#0f172a", "#1e293b", "#f8fafc", "#bef264", "#0f172a", "R6,R7,R10,R1"], ["P15", "ochre", "기록", "light", "#fefce8", "#ffffff", "#172033", "#854d0e", "#ffffff", "R6,R7,R10,R1"], ["P16", "ochre", "기록", "dark", "#0f172a", "#1e293b", "#f8fafc", "#fde047", "#0f172a", "R6,R7,R10,R1"], ["P17", "amber", "물류", "light", "#fffbeb", "#ffffff", "#172033", "#92400e", "#ffffff", "R6,R7,R10,R1"], ["P18", "amber", "물류", "dark", "#0f172a", "#1e293b", "#f8fafc", "#fcd34d", "#0f172a", "R6,R7,R10,R1"], ["P19", "rust", "공방", "light", "#fff7ed", "#ffffff", "#172033", "#9a3412", "#ffffff", "R6,R7,R10,R1"], ["P20", "rust", "공방", "dark", "#0f172a", "#1e293b", "#f8fafc", "#fdba74", "#0f172a", "R6,R7,R10,R1"], ["P21", "rose", "문화", "light", "#fff1f2", "#ffffff", "#172033", "#9f1239", "#ffffff", "R6,R7,R10,R1"], ["P22", "rose", "문화", "dark", "#0f172a", "#1e293b", "#f8fafc", "#fda4af", "#0f172a", "R6,R7,R10,R1"], ["P23", "berry", "전시", "light", "#fdf2f8", "#ffffff", "#172033", "#9d174d", "#ffffff", "R6,R7,R10,R1"], ["P24", "berry", "전시", "dark", "#0f172a", "#1e293b", "#f8fafc", "#f9a8d4", "#0f172a", "R6,R7,R10,R1"], ["P25", "violet", "창작", "light", "#faf5ff", "#ffffff", "#172033", "#6b21a8", "#ffffff", "R6,R7,R10,R1"], ["P26", "violet", "창작", "dark", "#0f172a", "#1e293b", "#f8fafc", "#d8b4fe", "#0f172a", "R6,R7,R10,R1"], ["P27", "indigo", "분석", "light", "#eef2ff", "#ffffff", "#172033", "#3730a3", "#ffffff", "R6,R7,R10,R1"], ["P28", "indigo", "분석", "dark", "#0f172a", "#1e293b", "#f8fafc", "#a5b4fc", "#0f172a", "R6,R7,R10,R1"], ["P29", "graphite", "업무", "light", "#f1f5f9", "#ffffff", "#172033", "#334155", "#ffffff", "R6,R7,R10,R1"], ["P30", "graphite", "업무", "dark", "#0f172a", "#1e293b", "#f8fafc", "#cbd5e1", "#0f172a", "R6,R7,R10,R1"]]
+const names=['스타일','레이아웃','색상','구성 요소','움직임','최종 확인']
+const choices=[
+ [['미니멀','구분선과 여백 중심'],['벤토','둥근 카드와 지표 중심'],['에디토리얼','큰 제목과 선명한 경계']],
+ [['상단 메뉴','넓은 작업 영역'],['사이드바','반복 탐색에 적합'],['혼합형','상단 메뉴와 보조 정보 열']],
+ colors.map(c=>[c[0]+' · '+c[2]+' '+(c[3]=='dark'?'다크':'라이트'),c[1]]),
+ [['요약 카드','전체와 완료 건수'],['주간 차트','요일별 접수량'],['작업 목록','필터와 완료 전환']],
+ [['없음','즉시 표시'],['절제','120ms 페이드'],['부드럽게','240ms 슬라이드']]
+]
+let page=0, state=[]
+function suggested(i){
+ const style=state[0]??1, side=(state[1]??[0,1,2][style])===1
+ return [1,[0,1,2][style],side?29:[28,6,18][style],style===1?[0,1,2]:[0,2],style===1?2:1][i]
+}
+function pick(i){return state[i]??suggested(i)}
+function config(){
+ const [style,layout,palette,parts,motion]=choices.map((_,i)=>pick(i))
+ return {version:1,style:choices[0][style][0],layout:choices[1][layout][0],palette:colors[palette][0],
+ tokens:colors[palette].slice(4,9),parts:parts.map(i=>choices[3][i][0]),motion:choices[4][motion][0]}
+}
+function dashboard(){
+ const [s,l,p,parts,m]=choices.map((_,i)=>pick(i))
+ const [bg,surface,fg,accent,on]=colors[p].slice(4,9)
+ const cfg=config()
+ return `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주간 업무</title><style>
+*{box-sizing:border-box}body{margin:0;background:${bg};color:${fg};font:15px/1.5 system-ui,sans-serif;word-break:keep-all}
+main{display:grid;grid-template-columns:${l===1?'135px minmax(0,1fr)':'100%'};min-height:100vh}
+nav,header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav{background:${surface};padding:20px;flex-direction:${l===1?'column':'row'};align-content:start;align-items:${l===1?'stretch':'center'}}
+nav strong{color:${accent};margin-right:auto;font-size:18px}
+button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:${s===2?0:12}px;padding:7px 10px;cursor:pointer}
+button[aria-pressed=true],button:hover{color:${on};background:${accent};border-color:${accent}}
+section{padding:clamp(14px,3vw,40px);width:100%;max-width:1150px;margin:auto;margin-top:0}
+header,.row{justify-content:space-between}h1{font:${s===2?'bold 40px serif':'bold 28px system-ui'};letter-spacing:-1px;margin:8px 0 20px}
+h2{font-size:16px;margin:0 0 12px}
+.grid,.cards{display:grid;gap:14px;align-items:start}.grid{grid-template-columns:${l===2?'minmax(0,1fr) 160px':'100%'}}.cards{grid-template-columns:1fr 1fr}
+article,aside{padding:18px;background:${surface};border-radius:${[3,20,0][s]}px;border-top:${['1px solid '+accent,'0','4px solid '+fg][s]};overflow-wrap:anywhere}
+b{display:block;font-size:30px;color:${accent}}.row{padding:10px 0;border-top:1px solid #8886}
+.bars{display:flex;align-items:end;gap:3%;text-align:center}.bars div{flex:1}.bars i{display:block;background:${accent};border-radius:4px 4px 0 0;margin:4px 0}
+@media(prefers-reduced-motion:no-preference){.enter{animation:show ${[0,120,240][m]}ms ease-out} @keyframes show{from{opacity:0;transform:translateY(${m===2?8:0}px)}}}
+@media(max-width:640px){main,.grid{grid-template-columns:100%}nav{flex-direction:row;align-items:center;padding:12px}article{padding:12px}}
+</style><main><nav><strong>◈ Orbit</strong><button aria-pressed="true">전체</button><button aria-pressed="false">진행 중</button></nav>
+<section><header><h1>이번 주 업무</h1><small>샘플 데이터</small></header>
+<div class="grid"><div class="grid" style="grid-template-columns:100%">
+${parts.includes(0)?'<div class="cards"><article>표시 업무<b id="count"></b></article><article>전체 완료<b id="done"></b></article></div>':''}
+${parts.includes(1)?'<article><h2>접수량 · 건</h2><div class="bars"></div></article>':''}
+${parts.includes(2)?'<article><h2>작업 목록</h2><div id="tasks"></div></article>':''}
+</div>${l===2?'<aside>이번 주 목표<b>12건</b>월요일부터 일요일까지</aside>':''}</div></section></main>
+<script type="application/json" id="design">${JSON.stringify(cfg)}<\/script>
+<script>
+const jobs=['요청 검토','주간 보고','자료 정리','일정 확인','견적 검토','회의 준비','문서 작성','결과 공유'].map((name,i)=>({name,done:i%3===1,day:[0,0,1,2,2,2,3,4][i]}))
+let active=false
+const get=id=>document.getElementById(id)
+function draw(){
+ const shown=jobs.filter(j=>!active||!j.done)
+ if(get('count')){get('count').textContent=shown.length;get('done').textContent=jobs.filter(j=>j.done).length+' / '+jobs.length}
+ const bars=document.querySelector('.bars')
+ if(bars) bars.innerHTML=Array.from('월화수목금토일',(d,i)=>{
+ const n=shown.filter(j=>j.day===i).length
+ return '<div>'+n+'<i style="height:'+n*25+'px"></i>'+d+'</div>'}).join('')
+ const list=get('tasks')
+ if(list){
+ list.textContent=''
+ if(!shown.length)list.textContent='진행 중인 업무가 없습니다.'
+ shown.forEach((j,i)=>{
+ const row=document.createElement('div'),btn=document.createElement('button')
+ row.className='row';row.textContent=j.name;btn.textContent=j.done?'완료 취소':'완료'
+ btn.setAttribute('aria-label',j.name+' '+btn.textContent)
+ btn.onclick=()=>{j.done=!j.done;draw();(list.children[Math.min(i,list.children.length-1)]?.lastElementChild||document.querySelector('nav button')).focus()}
+ row.append(btn);list.append(row)})
+ }
+}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
+ active=!!i;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()
+ const area=document.querySelector('section');area.classList.remove('enter');void area.offsetWidth;area.classList.add('enter')
+})
+document.querySelector('section').className='enter';draw()
+<\/script></html>`
+}
+const frame=document.querySelector('iframe')
+function draw(refresh=true){
+ $('title').textContent=names[page]+(page===3?' · 복수 선택':'')
+ $('steps').textContent=''
+ names.forEach((name,i)=>{
+ const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label',name)
+ b.setAttribute('aria-current',page===i);b.onclick=()=>go(i);$('steps').append(b)
+ })
+ $('prev').disabled=!page;$('next').textContent=page===5?'HTML 저장':'다음 →'
+ $('auto').hidden=$('skip').hidden=page===5
+ const opts=$('options'), pos=refresh?opts.scrollTop:0
+ opts.textContent=''
+ const cfg=config(), labels=[cfg.style,cfg.layout,cfg.palette,cfg.parts.join(' · '),cfg.motion]
+ const data=choices[page]||labels.map((x,i)=>[names[i]+' · '+x,'수정하기'])
+ data.forEach(([label,note],i)=>{
+ const b=document.createElement('button')
+ b.textContent=label
+ if(page===2){
+ const strip=document.createElement('span')
+ colors[i].slice(4,9).forEach(c=>{const el=document.createElement('i');el.className='sw';el.style.background=c;strip.append(el)})
+ b.append(strip)
+ }
+ if(page!==5){
+ const match=v=>page===3?v.includes(i):v===i
+ b.setAttribute('aria-pressed',match(pick(page)))
+ if(match(suggested(page)))note+=' · 추천'
+ }
+ const tip=document.createElement('small');tip.textContent=note;b.append(tip)
+ b.onclick=()=>{
+ if(page===5)return go(i)
+ if(page===3){
+ const parts=pick(3)
+ if(parts.length===1&&parts.includes(i)){$('summary').textContent='구성 요소를 하나 이상 남겨 주세요.';return}
+ state[3]=parts.includes(i)?parts.filter(x=>x!==i):[...parts,i].sort()
+ }else state[page]=i
+ draw();opts.children[i].focus({preventScroll:true})
+ }
+ opts.append(b)
+ })
+ opts.scrollTop=pos
+ $('summary').textContent=labels.join(' / ')+' · 샘플 변경은 디자인을 바꾸면 초기화됩니다.'
+ if(refresh)frame.srcdoc=dashboard()
+}
+function go(i){page=i;draw(false);$('title').tabIndex=-1;$('title').focus()}
+function save(json){
+ const a=document.createElement('a')
+ a.download=json?'design.json':'dashboard.html'
+ a.href=URL.createObjectURL(new Blob([json?JSON.stringify(config(),null,2):dashboard()],{type:json?'application/json':'text/html'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('auto').onclick=()=>{delete state[page];draw();$('options').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'})}
+$('prev').onclick=()=>go(page-1)
+$('skip').onclick=()=>go(page+1)
+$('next').onclick=()=>page===5?save(false):go(page+1)
+$('reset').onclick=()=>{state=[];page=0;draw();$('options').scrollTop=0}
+$('width').onclick=()=>{$('width').textContent=frame.classList.toggle('phone')?'전체 폭 보기':'모바일 보기'}
+$('save').onclick=()=>save(false)
+$('json').onclick=()=>save(true)
+draw()
+</script></html>
