@@ -1,5 +1,6 @@
 """Select module contracts without expanding optional dependencies."""
 import argparse
+import knowledge
 import csv
 from pathlib import Path
 
@@ -24,11 +25,28 @@ if args.check:
         deps = set(row["의존 후보"].split(",")) - {"없음"}
         if deps - expected or key in deps or "## " + row["참조"] not in headings:
             parser.error(key + " invalid reference")
+    knowledge.check(index)
     print("28 contracts checked")
 elif not args.ids:
     parser.error("Specify module IDs or --check")
-for key in dict.fromkeys(args.ids):
-    if key not in index:
-        parser.error("Unknown module " + key)
-    for field, value in index[key].items():
+guides = knowledge.read("guidance")
+sources = knowledge.read("sources")
+colors = knowledge.read("palettes")
+keys = dict.fromkeys(args.ids)
+for key in keys:
+    if key not in index and key not in colors and key not in sources:
+        parser.error("Unknown ID " + key)
+cited = {}
+for key in keys:
+    if key in sources:
+        cited[key] = None
+        continue
+    row = colors[key] if key in colors else {**index[key], **guides[key]}
+    for field, value in row.items():
         print(field, value, sep="  ")
+    if key in colors:
+        for pair, value in knowledge.ratios(row):
+            print(pair, f"{value:.2f}:1")
+    cited.update(dict.fromkeys(row["근거"].split(",")))
+for key in cited:
+    print(*sources[key].values())

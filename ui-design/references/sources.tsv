@@ -1,0 +1,13 @@
+ID	자료	적용 범위	URL
+R1	WCAG 2.2	대비 1.4.3, 리플로 1.4.10, 조작 크기 2.5.8과 예외 확인	https://www.w3.org/TR/WCAG22/
+R2	WAI APG	위젯 역할과 키보드 동작 대조	https://www.w3.org/WAI/ARIA/apg/patterns/
+R3	GOV.UK 오류 요약	오류 위치로 이동하는 요약 구성	https://design-system.service.gov.uk/components/error-summary/
+R4	Carbon Motion	업무용 반응과 강조 표현, 진입과 퇴장 곡선 구분	https://carbondesignsystem.com/elements/motion/overview/
+R5	Carbon Grid	유동 열과 고정 여백 조합	https://carbondesignsystem.com/elements/2x-grid/overview/
+R6	Radix Scale	표면과 경계, 강조색 역할 분리	https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale
+R7	Tailwind Colors	색 계열과 명도 단계 비교	https://tailwindcss.com/docs/colors
+R8	MDN Reduced Motion	사용자 설정에 따른 이동 효과 대체	https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
+R9	WAI Page Structure	영역과 제목 계층 구성	https://www.w3.org/WAI/tutorials/page-structure/
+R10	Radix Palette	중립색과 강조색 조합 검토	https://www.radix-ui.com/colors/docs/palette-composition/composing-a-palette
+R11	Carbon Data Colors	범주형과 연속형 데이터 구분	https://carbondesignsystem.com/data-visualization/color-palettes/
+R12	NN/g Heuristics	상태 가시성, 오류 예방과 사용자 통제	https://www.nngroup.com/articles/ten-usability-heuristics/
