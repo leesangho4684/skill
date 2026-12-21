@@ -25,12 +25,16 @@ def verify(data):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('directory', type=Path)
-    folder = parser.parse_args().directory.resolve()
-    image = (Path(__file__).resolve().parents[1]/'assets/attendance-layouts.png').read_bytes()
+    parser.add_argument('--extra',action='store_true')
+    args = parser.parse_args()
+    folder = args.directory.resolve()
+    source = 'attendance-extra.png' if args.extra else 'attendance-layouts.png'
+    name = 'WA-layouts-DEF' if args.extra else 'WA-layouts'
+    image = (Path(__file__).resolve().parents[1]/'assets'/source).read_bytes()
     verify(image)
     folder.mkdir(parents=True, exist_ok=True)
     for i in range(1000):
-        path = folder / ('WA-layouts' + (f'-{i}' if i else '') + '.png')
+        path = folder / (name + (f'-{i}' if i else '') + '.png')
         try:
             with path.open('xb') as out:
                 out.write(image)

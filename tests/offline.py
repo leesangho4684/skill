@@ -28,7 +28,16 @@ with TemporaryDirectory() as d, sync_playwright() as pw:
     page.click('#reset')
     for step in range(5):
         page.evaluate('i=>go(i)',step)
-        assert 3 <= page.locator('#options button').count() <= 5
+        assert page.locator('#options button').count() == [8,6,10,8,6][step]
+        assert page.evaluate('''() => {
+            const found=new Set()
+            while(true){
+                for(const id of shortlist()){if(found.has(id))return false;found.add(id)}
+                if($('more').disabled)break
+                $('more').click()
+            }
+            return found.size===choices[page].length
+        }''')
         page.click('#all')
         assert page.locator('#options button').count()==page.evaluate('choices[page].length')
     page.evaluate('go(3)')
@@ -44,6 +53,11 @@ with TemporaryDirectory() as d, sync_playwright() as pw:
     page.click('#auto')
     assert page.evaluate('config().palette')=='P19'
     page.click('#skip')
+    page.select_option('#preset','3')
+    assert page.evaluate('config().parts.includes("스파크라인")')
+    page.click('#undo')
+    assert page.evaluate('project===0')
+    assert page.evaluate('''()=>{frame.srcdoc='';const blocked=!audit(true);draw();return blocked&&audit(true)}''')
     for key,ext in [('json','json'),('save','html')]:
         with page.expect_download() as download:
             page.click('#'+key)
